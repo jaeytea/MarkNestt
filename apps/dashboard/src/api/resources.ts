@@ -38,3 +38,15 @@ export async function createResource(
   );
   return res.data.data;
 }
+
+export async function updateResourceStatus(
+  id: string,
+  status: "pending" | "snoozed" | "completed"
+): Promise<Resource> {
+  const res = await axios.patch<ApiResponse<Resource>>(
+    `${API_BASE}/resources/${id}`,
+    { status }
+  );
+
+  return res.data.data;
+}

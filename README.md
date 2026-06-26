@@ -1,15 +1,15 @@
-# OpenLoop — Deferred Attention System
+# MarkNestt
 
 > "I don't need this right now, but I don't want to lose it."
 
-OpenLoop lets you safely close browser tabs by capturing URLs with mandatory context ("*why* am I saving this?") and reminding you later via desktop notifications and a floating widget.
+MarkNestt lets you safely close browser tabs by capturing URLs with mandatory context ("*why* am I saving this?") and reminding you later via desktop notifications and/or a floating widget.
 
 ---
 
 ## Monorepo Structure
 
 ```
-openloop/
+MarkNestt/
 ├── apps/
 │   ├── api/               ← Express + SQLite backend  ✅ Phase 1
 │   ├── dashboard/         ← React + Vite frontend     (Phase 2)

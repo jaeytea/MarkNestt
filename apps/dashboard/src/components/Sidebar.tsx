@@ -68,7 +68,7 @@ export default function Sidebar({
             letterSpacing: "-0.01em",
           }}
         >
-          OpenLoop
+          MarkNestt
         </span>
         <div style={{ fontSize: 11, color: "#8A8A9A", marginTop: 2 }}>
           Learning threads

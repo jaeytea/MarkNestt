@@ -14,7 +14,7 @@
     "typeRoots": ["../../node_modules/@types"],
     "baseUrl": ".",
     "paths": {
-      "@openloop/shared-types": ["../../packages/shared-types/src"]
+      "@MarkNestt/shared-types": ["../../packages/shared-types/src"]
     }
   },
   "include": ["src"],

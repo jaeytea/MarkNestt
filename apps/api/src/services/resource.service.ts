@@ -1,17 +1,29 @@
 import { db } from "../lib/db";
 
-// Inline types (mirrors @openloop/shared-types)
+// Inline types (mirrors @MarkNestt/shared-types)
 interface CreateResourceBody {
-  url: string; title: string; favicon?: string;
-  context: string; category: string; reminderAt?: string;
+  url: string;
+  title: string;
+  favicon?: string;
+  context: string;
+  category: string;
+  reminderAt?: string;
 }
 interface UpdateResourceBody {
-  url?: string; title?: string; favicon?: string; context?: string;
-  category?: string; reminderAt?: string | null; status?: string;
+  url?: string;
+  title?: string;
+  favicon?: string;
+  context?: string;
+  category?: string;
+  reminderAt?: string | null;
+  status?: string;
 }
 interface ResourceFilters {
-  status?: string; category?: string; search?: string;
-  sortBy?: string; sortOrder?: string;
+  status?: string;
+  category?: string;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: string;
 }
 
 // ─────────────────────────────────────────────
@@ -97,7 +109,9 @@ export const ResourceService = {
   // ── Get single ────────────────────────────
 
   getById(id: string) {
-    const row = db.prepare("SELECT * FROM Resource WHERE id = ?").get(id) as unknown as ResourceRow | undefined;
+    const row = db
+      .prepare("SELECT * FROM Resource WHERE id = ?")
+      .get(id) as unknown as ResourceRow | undefined;
     return row ? formatRow(row) : null;
   },
 
@@ -107,10 +121,12 @@ export const ResourceService = {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO Resource (id, url, title, favicon, context, category, status, createdAt, updatedAt, reminderAt)
       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       id,
       body.url,
       body.title,
@@ -119,7 +135,7 @@ export const ResourceService = {
       body.category,
       now,
       now,
-      body.reminderAt ?? null
+      body.reminderAt ?? null,
     );
 
     return this.getById(id)!;
@@ -134,15 +150,39 @@ export const ResourceService = {
     const fields: string[] = ["updatedAt = ?"];
     const values: (string | null)[] = [new Date().toISOString()];
 
-    if (body.url !== undefined) { fields.push("url = ?"); values.push(body.url); }
-    if (body.title !== undefined) { fields.push("title = ?"); values.push(body.title); }
-    if (body.favicon !== undefined) { fields.push("favicon = ?"); values.push(body.favicon); }
-    if (body.context !== undefined) { fields.push("context = ?"); values.push(body.context); }
-    if (body.category !== undefined) { fields.push("category = ?"); values.push(body.category); }
-    if (body.status !== undefined) { fields.push("status = ?"); values.push(body.status); }
-    if (body.reminderAt !== undefined) { fields.push("reminderAt = ?"); values.push(body.reminderAt ?? null); }
+    if (body.url !== undefined) {
+      fields.push("url = ?");
+      values.push(body.url);
+    }
+    if (body.title !== undefined) {
+      fields.push("title = ?");
+      values.push(body.title);
+    }
+    if (body.favicon !== undefined) {
+      fields.push("favicon = ?");
+      values.push(body.favicon);
+    }
+    if (body.context !== undefined) {
+      fields.push("context = ?");
+      values.push(body.context);
+    }
+    if (body.category !== undefined) {
+      fields.push("category = ?");
+      values.push(body.category);
+    }
+    if (body.status !== undefined) {
+      fields.push("status = ?");
+      values.push(body.status);
+    }
+    if (body.reminderAt !== undefined) {
+      fields.push("reminderAt = ?");
+      values.push(body.reminderAt ?? null);
+    }
 
-    db.prepare(`UPDATE Resource SET ${fields.join(", ")} WHERE id = ?`).run(...values, id);
+    db.prepare(`UPDATE Resource SET ${fields.join(", ")} WHERE id = ?`).run(
+      ...values,
+      id,
+    );
     return this.getById(id)!;
   },
 
@@ -161,8 +201,9 @@ export const ResourceService = {
     const existing = this.getById(id);
     if (!existing) return null;
     const now = new Date().toISOString();
-    db.prepare("UPDATE Resource SET status = 'snoozed', reminderAt = ?, updatedAt = ? WHERE id = ?")
-      .run(snoozeUntil.toISOString(), now, id);
+    db.prepare(
+      "UPDATE Resource SET status = 'snoozed', reminderAt = ?, updatedAt = ? WHERE id = ?",
+    ).run(snoozeUntil.toISOString(), now, id);
     return this.getById(id)!;
   },
 
@@ -172,11 +213,13 @@ export const ResourceService = {
     const existing = this.getById(id);
     if (!existing) return null;
     const now = new Date().toISOString();
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE Resource
       SET status = 'completed', completedAt = ?, completionOutcome = ?, completionNote = ?, updatedAt = ?
       WHERE id = ?
-    `).run(now, outcome, note ?? null, now, id);
+    `,
+    ).run(now, outcome, note ?? null, now, id);
     return this.getById(id)!;
   },
 
@@ -184,13 +227,17 @@ export const ResourceService = {
 
   getDueReminders() {
     const now = new Date().toISOString();
-    const rows = db.prepare(`
+    const rows = db
+      .prepare(
+        `
       SELECT * FROM Resource
       WHERE status IN ('pending', 'snoozed')
         AND reminderAt IS NOT NULL
         AND reminderAt <= ?
       ORDER BY reminderAt ASC
-    `).all(now) as unknown as ResourceRow[];
+    `,
+      )
+      .all(now) as unknown as ResourceRow[];
     return rows.map(formatRow);
   },
 };

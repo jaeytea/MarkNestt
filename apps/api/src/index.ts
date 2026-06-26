@@ -10,14 +10,20 @@ function start() {
   console.log("✅ Database ready");
 
   app.listen(PORT, () => {
-    console.log(`\n🚀 OpenLoop API → http://localhost:${PORT}`);
+    console.log(`\n🚀 MarkNestt API → http://localhost:${PORT}`);
     console.log(`   Health:       http://localhost:${PORT}/health`);
     console.log(`   Resources:    http://localhost:${PORT}/resources`);
     console.log(`   Due now:      http://localhost:${PORT}/resources/due\n`);
   });
 
-  process.on("SIGTERM", () => { console.log("Shutting down..."); process.exit(0); });
-  process.on("SIGINT",  () => { console.log("Shutting down..."); process.exit(0); });
+  process.on("SIGTERM", () => {
+    console.log("Shutting down...");
+    process.exit(0);
+  });
+  process.on("SIGINT", () => {
+    console.log("Shutting down...");
+    process.exit(0);
+  });
 }
 
 start();
