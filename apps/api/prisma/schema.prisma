@@ -1,0 +1,61 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// OpenLoop - Prisma Schema
+// Database: SQLite (local, personal productivity tool)
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Resource
+// Core entity: a URL the user wants to revisit later with context.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Resource {
+  id        String   @id @default(cuid())
+  url       String
+  title     String
+  favicon   String?
+
+  // WHY the user saved this — always required (enforced at API layer)
+  context   String
+
+  category  String   @default("Learning")
+  status    String   @default("pending") // pending | snoozed | completed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // When the reminder should fire
+  reminderAt  DateTime?
+
+  // Completion metadata
+  completedAt       DateTime?
+  completionOutcome String?   // learned_something | already_knew | not_useful | need_to_revisit
+  completionNote    String?
+
+  @@index([status])
+  @@index([reminderAt])
+  @@index([category])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Category
+// Users can create custom categories beyond the defaults.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([name])
+}
